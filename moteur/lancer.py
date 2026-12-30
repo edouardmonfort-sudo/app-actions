@@ -53,9 +53,15 @@ def main():
             comptes[t] = sec.analyser(faits, cours.get(t, {}).get("splits", []), date.today())
         except (KeyError, ValueError, ZeroDivisionError) as e:
             print("Comptes illisibles", t, type(e).__name__)
+        if not comptes.get(t):
+            print("Sans comptes :", t, "-", sec.diagnostic(faits))
     d = assembler(lignes, cours, comptes, aaa, aaa_jour, cfg)
     notes = sum(1 for x in d["titres"] if x["note"])
     print(f"{notes} titres notés sur {len(tickers)}")
+    for x in d["titres"]:
+        if not x["note"]:
+            print("Non noté :", x["t"], [k for k in ("prix", "graham", "canslim", "technique") if x[k] is None],
+                  len(cours.get(x["t"], {}).get("clo", [])), "séances")
     if notes < 0.7 * len(tickers):
         exit("Trop de titres sans note : rien n'est publié")
     for i, nom in ((1, "Compte 1"), (2, "Compte 2")):

@@ -16,13 +16,18 @@ def composition():
         r = requests.get("https://en.wikipedia.org/wiki/Nasdaq-100", timeout=30,
                          headers={"User-Agent": "Application personnelle"})
         r.raise_for_status()
+        vues = []
         for t in pd.read_html(io.StringIO(r.text)):
-            col = {str(c).split("[")[0].strip(): c for c in t.columns}
-            if {"Ticker", "Company"} <= set(col) and 95 <= len(t) <= 110:
-                lignes = [(str(a).strip(), str(b).strip()) for a, b in zip(t[col["Ticker"]], t[col["Company"]])]
+            col = {str(c[-1] if isinstance(c, tuple) else c).split("[")[0].strip(): c for c in t.columns}
+            tic = next((col[c] for c in ("Ticker", "Symbol", "Ticker symbol") if c in col), None)
+            nom = next((col[c] for c in ("Company", "Security", "Name") if c in col), None)
+            vues.append((len(t), list(col)[:4]))
+            if tic is not None and nom is not None and 95 <= len(t) <= 110:
+                lignes = [(str(x).strip(), str(y).strip()) for x, y in zip(t[tic], t[nom])]
                 with LISTE.open("w", newline="") as f:
                     csv.writer(f).writerows([("ticker", "nom"), *lignes])
                 return lignes
+        print("Tables lues :", [v for v in vues if v[0] > 20])
         print("Table Wikipédia introuvable, liste enregistrée utilisée")
     except Exception as e:
         print("Wikipédia indisponible, liste enregistrée utilisée :", type(e).__name__)

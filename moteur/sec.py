@@ -80,6 +80,17 @@ def tcam(ans, n):
     return -100.0 if b <= 0 else ((b / a) ** (1 / n) - 1) * 100
 
 
+def diagnostic(faits):
+    """Pourquoi un titre n'a pas de comptes exploitables (affiché dans le journal)."""
+    if not faits:
+        return "aucun fichier SEC"
+    u = faits.get("us-gaap", {}).get("EarningsPerShareDiluted", {}).get("units", {})
+    if "USD/shares" not in u:
+        return f"référentiels {list(faits)}, unités du BPA {list(u)}"
+    tri, ans = trimestres_annees(periodes(u["USD/shares"]))
+    return f"{len(tri)} trimestres, derniers {[d for d, _ in tri[-4:]]}, dernier exercice {ans[-1][0] if ans else None}"
+
+
 def dernier(faits, tag, jour, max_jours=420):
     e = [x for x in valeurs(faits, tag, "USD") if (jour - J(x["end"])).days <= max_jours]
     return max(e, key=lambda x: (x["end"], x["filed"]))["val"] if e else None
