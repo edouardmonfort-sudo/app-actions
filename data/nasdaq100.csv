@@ -1,102 +1,102 @@
 ticker,nom
-ADBE,ADBE
+ADBE,Adobe
 AMD,AMD
-ABNB,ABNB
-ALNY,ALNY
-GOOGL,GOOGL
-GOOG,GOOG
-AMZN,AMZN
-AEP,AEP
-AMGN,AMGN
-ADI,ADI
-AAPL,AAPL
-AMAT,AMAT
-APP,APP
-ARM,ARM
+ABNB,Airbnb
+GOOGL,Alphabet (classe A)
+GOOG,Alphabet (classe C)
+AMZN,Amazon
+AEP,American Electric Power
+AMGN,Amgen
+ADI,Analog Devices
+ANT,Anthropic
+AAPL,Apple
+AMAT,Applied Materials
+APP,AppLovin
+ARM,Arm Holdings
 ASML,ASML
-ALAB,ALAB
-ADSK,ADSK
-ADP,ADP
-AXON,AXON
-BKR,BKR
-BKNG,BKNG
-AVGO,AVGO
-CDNS,CDNS
-CTAS,CTAS
-CSCO,CSCO
-CCEP,CCEP
-CMCSA,CMCSA
-CEG,CEG
-CPRT,CPRT
-CRWV,CRWV
-COST,COST
-CRWD,CRWD
+ALAB,Astera Labs
+ADSK,Autodesk
+ADP,Automatic Data Processing
+AXON,Axon Enterprise
+BKR,Baker Hughes
+BKNG,Booking Holdings
+AVGO,Broadcom
+CDNS,Cadence Design Systems
+CTAS,Cintas
+CSCO,Cisco
+CCEP,Coca-Cola Europacific Partners
+CMCSA,Comcast
+CEG,Constellation Energy
+CPRT,Copart
+COST,Costco
+CRWD,CrowdStrike
 CSX,CSX
-DDOG,DDOG
-DXCM,DXCM
-FANG,FANG
-DASH,DASH
-EA,EA
-EXC,EXC
-FAST,FAST
-FER,FER
-FTNT,FTNT
-GEHC,GEHC
-GILD,GILD
-HON,HON
-IDXX,IDXX
-INTC,INTC
-INTU,INTU
-ISRG,ISRG
-KDP,KDP
-KLAC,KLAC
-KHC,KHC
-LRCX,LRCX
-LIN,LIN
-LITE,LITE
-MAR,MAR
-MRVL,MRVL
-MELI,MELI
-META,META
-MCHP,MCHP
-MU,MU
-MSFT,MSFT
-MSTR,MSTR
-MDLZ,MDLZ
-MPWR,MPWR
-MNST,MNST
-NBIS,NBIS
-NFLX,NFLX
-NVDA,NVDA
-NXPI,NXPI
-ORLY,ORLY
-ODFL,ODFL
-PCAR,PCAR
-PLTR,PLTR
-PANW,PANW
-PAYX,PAYX
-PYPL,PYPL
-PDD,PDD
-PEP,PEP
-QCOM,QCOM
-REGN,REGN
-RKLB,RKLB
-ROP,ROP
-ROST,ROST
-SNDK,SNDK
-STX,STX
-SHOP,SHOP
-SBUX,SBUX
-SNPS,SNPS
-TMUS,TMUS
-TTWO,TTWO
-TER,TER
-TSLA,TSLA
-TXN,TXN
-TRI,TRI
-VRTX,VRTX
-WMT,WMT
-WBD,WBD
-WDC,WDC
-WDAY,WDAY
-XEL,XEL
+DDOG,Datadog
+FANG,Diamondback Energy
+DASH,DoorDash
+EXC,Exelon
+FAST,Fastenal
+FER,Ferrovial
+FTNT,Fortinet
+GEHC,GE HealthCare
+GM,General Motors
+GILD,Gilead Sciences
+HLT,Hilton Worldwide
+HONA,Honeywell Aerospace
+HON,Honeywell
+IDXX,IDEXX Laboratories
+INTC,Intel
+INTU,Intuit
+ISRG,Intuitive Surgical
+KDP,Keurig Dr Pepper
+KMB,Kimberly-Clark
+KLAC,KLA
+LRCX,Lam Research
+LIN,Linde
+LITE,Lumentum
+MAR,Marriott
+MRVL,Marvell Technology
+MDLN,Medline
+MELI,MercadoLibre
+META,Meta Platforms
+MU,Micron
+MSFT,Microsoft
+MRNA,Moderna
+MDLZ,Mondelez
+MPWR,Monolithic Power Systems
+MNST,Monster Beverage
+NBIS,Nebius
+NFLX,Netflix
+NVDA,Nvidia
+NXPI,NXP Semiconductors
+ORLY,O'Reilly Automotive
+PCAR,Paccar
+PLTR,Palantir
+PANW,Palo Alto Networks
+PAYX,Paychex
+PYPL,PayPal
+PDD,PDD Holdings
+PEP,PepsiCo
+QCOM,Qualcomm
+REGN,Regeneron
+RKLB,Rocket Lab
+ROP,Roper Technologies
+ROST,Ross Stores
+SNDK,Sandisk
+STX,Seagate
+SHOP,Shopify
+SPCX,SpaceX
+SBUX,Starbucks
+MSTR,Strategy
+SNPS,Synopsys
+TMUS,T-Mobile US
+TTWO,Take-Two Interactive
+TER,Teradyne
+TSLA,Tesla
+TXN,Texas Instruments
+TRI,Thomson Reuters
+VRTX,Vertex Pharmaceuticals
+WMT,Walmart
+WDC,Western Digital
+WDAY,Workday
+XEL,Xcel Energy

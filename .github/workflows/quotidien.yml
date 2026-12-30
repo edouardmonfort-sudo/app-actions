@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "17 5 * * 2-6"   # mardi à samedi, tôt le matin à Paris, après la clôture américaine
   workflow_dispatch:
+    inputs:
+      controle:
+        description: Comparer les BPA avec Yahoo
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -24,6 +29,7 @@ jobs:
       - run: python -m pytest -q
       - run: python -m moteur.lancer
         env:
+          CONTROLE: ${{ inputs.controle }}
           MOT_DE_PASSE: ${{ secrets.MOT_DE_PASSE }}
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
           IBKR_JETON_1: ${{ secrets.IBKR_JETON_1 }}

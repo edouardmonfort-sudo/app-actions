@@ -55,7 +55,7 @@ def canslim(bpa_trim, bpa_annuel, roe, ecart_haut, ratio_volume, force_relative,
         points += p
         possible += pts
         detail.append([lettre, nom, round(val, 2), round(p, 1), pts])
-    if possible < 70:   # trop de données absentes pour conclure
+    if possible < 65:   # trop de données absentes pour conclure
         return None
     return {"score": round(points / possible * 100), "detail": detail, "couverture": possible}
 

@@ -59,14 +59,38 @@ def duree(k):
     return (J(k[1]) - J(k[0])).days
 
 
+def bpa_periodes(faits, splits):
+    """BPA dilué ; à défaut, résultat net / actions diluées, puis BPA de base."""
+    tag = lambda t: periodes(valeurs(faits, t, "USD/shares"), splits)
+    actions = {(e.get("start"), e["end"], e["filed"]): e["val"]
+               for e in valeurs(faits, "WeightedAverageNumberOfDilutedSharesOutstanding", "shares")}
+    calc = []
+    for e in valeurs(faits, "NetIncomeLoss", "USD"):
+        n = actions.get((e.get("start"), e["end"], e["filed"]))
+        if n and "start" in e:
+            calc.append({**e, "val": e["val"] / n})
+    out = {}
+    for source in (tag("EarningsPerShareBasic"), periodes(calc, splits),
+                   tag("EarningsPerShareBasicAndDiluted"), tag("EarningsPerShareDiluted")):
+        out.update(source)          # la dernière source, la plus fiable, l'emporte
+    return out
+
+
 def trimestres_annees(p):
     ans = {k[1]: v for k, v in p.items() if 345 <= duree(k) <= 385}
     tri = {k[1]: v for k, v in p.items() if 75 <= duree(k) <= 105}
-    for (deb, fin), v in p.items():          # le 4e trimestre n'est pas publié seul
-        if 345 <= duree((deb, fin)) <= 385 and fin not in tri:
-            neuf = [w for k, w in p.items() if k[0] == deb and 255 <= duree(k) <= 290]
-            if neuf:
-                tri[fin] = v - neuf[0]
+    # Trimestre manquant = cumul long - cumul plus court de même départ. Le 4e trimestre dure
+    # souvent 16 semaines chez Costco ou Pepsi, d'où la tolérance jusqu'à 125 jours.
+    for (deb, fin), v in p.items():
+        for (d2, f2), w in p.items():
+            if d2 == deb and fin not in tri and duree((deb, fin)) <= 385 and 75 <= (J(fin) - J(f2)).days <= 125:
+                tri[fin] = v - w
+    # Premier trimestre absent : cumul de six mois - deuxième trimestre.
+    for (deb, fin), v in p.items():
+        if 165 <= duree((deb, fin)) <= 200:
+            for (d2, f2), w in p.items():
+                if f2 == fin and 75 <= duree((d2, f2)) <= 105:
+                    tri.setdefault(date.fromordinal(J(d2).toordinal() - 1).isoformat(), v - w)
     return sorted(tri.items()), sorted(ans.items())
 
 
@@ -84,10 +108,9 @@ def diagnostic(faits):
     """Pourquoi un titre n'a pas de comptes exploitables (affiché dans le journal)."""
     if not faits:
         return "aucun fichier SEC"
-    u = faits.get("us-gaap", {}).get("EarningsPerShareDiluted", {}).get("units", {})
-    if "USD/shares" not in u:
-        return f"référentiels {list(faits)}, unités du BPA {list(u)}"
-    tri, ans = trimestres_annees(periodes(u["USD/shares"]))
+    tri, ans = trimestres_annees(bpa_periodes(faits, ()))
+    if not tri:
+        return f"pas de BPA trimestriel en dollars, référentiels {list(faits)}"
     return f"{len(tri)} trimestres, derniers {[d for d, _ in tri[-4:]]}, dernier exercice {ans[-1][0] if ans else None}"
 
 
@@ -99,13 +122,11 @@ def dernier(faits, tag, jour, max_jours=420):
 def analyser(faits, splits, jour):
     if not faits:
         return None
-    ent = valeurs(faits, "EarningsPerShareDiluted", "USD/shares") \
-        or valeurs(faits, "EarningsPerShareBasicAndDiluted", "USD/shares")
-    tri, ans = trimestres_annees(periodes(ent, splits))
+    tri, ans = trimestres_annees(bpa_periodes(faits, splits))
     if len(tri) < 4 or (jour - J(tri[-1][0])).days > 200:     # absent ou périmé
         return None
     q = tri[-4:]
-    if (J(q[-1][0]) - J(q[0][0])).days > 290:                 # trimestre manquant
+    if (J(q[-1][0]) - J(q[0][0])).days > 300:                 # trimestre manquant
         return None
     out = {"bpa": sum(v for _, v in q), "arrete": tri[-1][0]}
     an_avant = [v for d, v in tri if 345 <= (J(tri[-1][0]) - J(d)).days <= 385]

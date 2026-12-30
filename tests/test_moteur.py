@@ -105,3 +105,23 @@ def test_coffre():
     assert json.loads(clair) == {"é": 1}
     with pytest.raises(SystemExit):
         coffre.chiffrer({}, "court", CFG["sel"])
+
+
+def test_sec_trimestres_de_12_et_16_semaines():
+    """Calendrier type Costco : 12, 12, 12 puis 16 semaines, 4e trimestre non publié seul."""
+    p = {("2025-09-01", "2025-11-23"): 4, ("2025-11-24", "2026-02-15"): 5, ("2026-02-16", "2026-05-10"): 4,
+         ("2025-09-01", "2026-05-10"): 13, ("2025-09-01", "2026-08-30"): 19}
+    tri, ans = sec.trimestres_annees(p)
+    assert dict(tri)["2026-08-30"] == 6 and len(tri) == 4 and ans == [("2026-08-30", 19)]
+
+
+def test_sec_premier_trimestre_absent():
+    p = {("2026-04-01", "2026-06-30"): 2, ("2026-01-01", "2026-06-30"): 5}
+    assert dict(sec.trimestres_annees(p)[0]) == {"2026-03-31": 3, "2026-06-30": 2}
+
+
+def test_sec_bpa_recalcule():
+    e = lambda v: [{"start": "2026-01-01", "end": "2026-03-31", "val": v, "filed": "2026-05-01"}]
+    f = {"us-gaap": {"NetIncomeLoss": {"units": {"USD": e(100)}},
+                     "WeightedAverageNumberOfDilutedSharesOutstanding": {"units": {"shares": e(50)}}}}
+    assert sec.bpa_periodes(f, ()) == {("2026-01-01", "2026-03-31"): 2}

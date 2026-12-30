@@ -37,6 +37,26 @@ def assembler(lignes, cours, comptes, aaa, aaa_jour, cfg):
             "titres": titres, "positions": [], "alertes": []}
 
 
+def controler(titres):
+    """Compare le BPA sur 4 trimestres calculé ici à celui affiché par Yahoo."""
+    import yfinance as yf
+    ecarts, n = [], 0
+    for x in titres:
+        if x["graham"]:
+            try:
+                y = yf.Ticker(x["t"].replace(".", "-")).info.get("trailingEps")
+            except Exception:
+                y = None
+            if y:
+                n += 1
+                b = x["graham"]["bpa"]
+                if abs(b - y) > max(.05, .05 * abs(y)):
+                    ecarts.append(f"{x['t']} SEC {b} ({x['arrete']}) Yahoo {y}")
+    print(f"Contrôle BPA : {n} comparés, {len(ecarts)} écarts de plus de 5 %")
+    for e in ecarts:
+        print("Écart :", e)
+
+
 def main():
     cfg = json.loads((RACINE / "config.json").read_text())
     mdp = os.environ.get("MOT_DE_PASSE") or exit("Secret MOT_DE_PASSE absent")
@@ -64,6 +84,11 @@ def main():
                   len(cours.get(x["t"], {}).get("clo", [])), "séances")
     if notes < 0.7 * len(tickers):
         exit("Trop de titres sans note : rien n'est publié")
+    age = (date.today() - date.fromisoformat((RACINE / "data" / "liste_date.txt").read_text().strip())).days
+    if age > 100:
+        d["alertes"].append(f"La composition du Nasdaq-100 date de {age} jours, elle est à vérifier.")
+    if os.environ.get("CONTROLE") == "true":
+        controler(d["titres"])
     for i, nom in ((1, "Compte 1"), (2, "Compte 2")):
         j, q = os.environ.get(f"IBKR_JETON_{i}"), os.environ.get(f"IBKR_REQUETE_{i}")
         if j and q:

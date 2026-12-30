@@ -2,6 +2,7 @@
 import csv
 import io
 import math
+from datetime import date
 from pathlib import Path
 
 import requests
@@ -26,6 +27,7 @@ def composition():
                 lignes = [(str(x).strip(), str(y).strip()) for x, y in zip(t[tic], t[nom])]
                 with LISTE.open("w", newline="") as f:
                     csv.writer(f).writerows([("ticker", "nom"), *lignes])
+                (LISTE.parent / "liste_date.txt").write_text(date.today().isoformat())
                 return lignes
         print("Tables lues :", [v for v in vues if v[0] > 20])
         print("Table Wikipédia introuvable, liste enregistrée utilisée")
