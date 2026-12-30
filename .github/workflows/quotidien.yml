@@ -1,0 +1,45 @@
+name: Mise à jour quotidienne
+on:
+  schedule:
+    - cron: "17 5 * * 2-6"   # mardi à samedi, tôt le matin à Paris, après la clôture américaine
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.pub.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+      - run: python -m moteur.lancer
+        env:
+          MOT_DE_PASSE: ${{ secrets.MOT_DE_PASSE }}
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+          IBKR_JETON_1: ${{ secrets.IBKR_JETON_1 }}
+          IBKR_REQUETE_1: ${{ secrets.IBKR_REQUETE_1 }}
+          IBKR_JETON_2: ${{ secrets.IBKR_JETON_2 }}
+          IBKR_REQUETE_2: ${{ secrets.IBKR_REQUETE_2 }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - id: pub
+        uses: actions/deploy-pages@v4
+      # GitHub suspend les tâches planifiées d'un dépôt public resté 60 jours sans activité.
+      - name: Enregistrer la liste et garder le dépôt actif
+        run: |
+          date -u +%Y-%m > data/mois.txt
+          git add data
+          git diff --cached --quiet && exit 0
+          git -c user.name=robot -c user.email=robot@users.noreply.github.com commit -m "Liste et mois à jour"
+          git push

@@ -1,0 +1,8 @@
+{
+  "poids": {"graham": 0.40, "canslim": 0.35, "technique": 0.25},
+  "paliers": [30, 45, 60, 75],
+  "croissance_max": 15,
+  "marge_securite": 0.25,
+  "dette_fp_max": 2.0,
+  "sel": "7KoZi9Wsgq4dJS+UxPp0Mg=="
+}

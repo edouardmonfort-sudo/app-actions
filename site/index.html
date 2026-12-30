@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Notes Nasdaq-100</title>
+<meta name="claude:search" content="Screener d'actions sur fond sombre : chaque société du Nasdaq-100 a son radar à six axes et une note de 1 (rouge) à 5 (vert) combinant Graham, CANSLIM et l'analyse technique. On filtre par idée ou par note, on ouvre une fiche avec valeur estimée, courbe de cours, points forts et points faibles, et on compare un portefeuille aux notes. Stock screener, tableau de bord.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Notes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0e1a22;--pan:#172832;--pan2:#21353f;--ink:#eff5f6;--mut:#a4b5bc;--line:#2b414c;--ice:#a9e0f0;--n0:#6b7e87;--n1:#f2625a;--n2:#f7924a;--n3:#f4cd45;--n4:#a6d854;--n5:#3cc583}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 32px) env(safe-area-inset-left);font-variant-numeric:tabular-nums}
+h1,h2,h3,.big{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+main,header{max-width:1240px;margin:auto;padding-inline:16px}.mut,small{color:var(--mut);font-size:14px}
+.n0{--c:var(--n0)}.n1{--c:var(--n1)}.n2{--c:var(--n2)}.n3{--c:var(--n3)}.n4{--c:var(--n4)}.n5{--c:var(--n5)}
+.badge{background:var(--c);color:#0e1a22;border-radius:10px;width:40px;height:40px;flex:none;display:grid;place-items:center;font:800 21px "Red Hat Display",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-block:20px 0}h1{font-size:clamp(30px,5vw,42px)}header p{margin:6px 0 0}
+nav{display:flex;gap:22px;margin-top:14px;border-bottom:1px solid var(--line)}nav button{background:none;padding:0;color:var(--mut);font-weight:500;border-bottom:3px solid transparent}nav [aria-pressed=true]{color:var(--ink);border-color:var(--ice)}
+#coffre{max-width:380px;margin:32px 0;display:grid;gap:12px}#coffre input[type=password]{height:48px;border:1px solid var(--mut);border-radius:10px;background:var(--pan);padding:0 14px;font-size:16px;width:100%}
+#coffre button{border-radius:10px;background:var(--ice);color:#0e1a22;font-weight:700;height:48px}#coffre label{display:flex;gap:10px;align-items:center;min-height:44px}
+#alerte{background:var(--n3);color:#0e1a22;border-radius:10px;padding:10px 14px;margin-top:12px}
+</style>
+<header><h1 id="titre">Nasdaq-100</h1><p class="mut" id="sous">Chargement des notes…</p><p id="alerte" hidden></p>
+<nav id="nav" hidden><button data-v="marche" aria-pressed="true">Screener</button><button data-v="porte" aria-pressed="false">Portefeuille</button><button data-v="methode" aria-pressed="false">Méthode</button></nav>
+<form id="coffre" hidden><input type="text" name="username" value="notes" autocomplete="username" hidden>
+<input type="password" id="mdp" autocomplete="current-password" placeholder="Phrase secrète" aria-label="Phrase secrète" required>
+<label><input type="checkbox" id="garder" checked> Rester déverrouillé sur cet appareil</label><button>Ouvrir</button><p id="err" role="alert" style="margin:0"></p></form></header>
+<main>
+<style>
+.pile{display:flex;gap:3px;height:52px;margin-top:16px}.pile>*{background:var(--c);color:#0e1a22;border-radius:8px;padding:0;font-weight:700;overflow:hidden;display:grid;place-items:center;min-width:26px}.pile [aria-pressed=false]{opacity:.28}
+.idees{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:3px 16px;scrollbar-width:none}.idees button{flex:none;border-radius:22px;background:var(--pan2);padding:0 16px}.idees [aria-pressed=true]{background:var(--ice);color:#0e1a22;font-weight:700}
+.outils{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 4px}.outils input,.outils select{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--pan);padding:0 12px;font-size:16px;max-width:100%}
+.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:10px}
+.soc{background:var(--pan);border-radius:16px;padding:12px;text-align:start;display:flex;flex-direction:column;gap:2px;transition:background .15s}.soc:hover{background:var(--pan2)}
+.soc svg{width:100%;max-width:170px;margin:2px auto 4px;display:block}.haut{display:flex;justify-content:space-between;gap:8px;align-items:start}.haut b{font-size:18px;line-height:1.2}
+.nom{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pied{display:flex;justify-content:space-between;gap:6px;font-size:14px}
+#plus{display:block;width:100%;margin-top:12px;border-radius:12px;background:var(--pan2);font-weight:500}
+svg text{fill:var(--ink);font:500 11.5px "Red Hat Text",sans-serif}
+</style>
+<section id="marche" hidden><div class="pile" id="filtres" role="group" aria-label="Filtrer par note"></div><div class="idees" id="idees" role="group" aria-label="Idées de sélection"></div>
+<div class="outils"><input id="cherche" type="search" placeholder="Chercher un titre" aria-label="Chercher un titre"><select id="tri" aria-label="Trier"><option value="note">Meilleure note</option><option value="decote">Plus décotée</option><option value="croissance">CANSLIM</option><option value="tendance">Tendance</option><option value="nom">Nom</option></select></div>
+<p class="mut" id="compte" aria-live="polite" style="margin:4px 0 8px"></p><div class="cartes" id="liste"></div><button id="plus">Afficher plus</button></section>
+<style>
+.synth{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:center;background:var(--pan);border-radius:18px;padding:18px;margin-top:16px}.synth svg{width:100%;max-width:340px;margin:auto;display:block}.big{font-size:34px;display:block}.synth p{margin:0 0 14px}
+.ligne{display:grid;grid-template-columns:56px minmax(0,1fr) auto 40px;gap:12px;align-items:center;width:100%;background:none;border-bottom:1px solid var(--line);text-align:start;padding:8px 0}.ligne svg{width:56px}.dr{text-align:end}
+#methode{max-width:760px}#methode h2{font-size:22px;margin:26px 0 6px}#methode p{margin:0 0 10px}#methode li{margin-bottom:6px}.echelle{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:16px 0}.echelle div{background:var(--c);color:#0e1a22;padding:12px 4px;text-align:center;font-size:13px;border-radius:8px}.echelle b{display:block;font:800 24px/1.1 "Red Hat Display",sans-serif}
+</style>
+<section id="porte" hidden></section><section id="methode" hidden></section>
+</main>
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(720px,100%);max-width:100%;max-height:94dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow-y:auto;overscroll-behavior:contain}@media(min-width:760px){dialog{margin:auto;border-radius:20px}}
+dialog::backdrop{background:#000b}.tete{background:var(--pan);padding:16px 16px 6px}.tete h2{font-size:28px}.tete .badge{width:64px;height:64px;font-size:38px;border-radius:16px}.tete svg{width:100%;max-width:380px;display:block;margin:-4px auto 0}.tete .haut{align-items:center}
+.corps{padding:4px 16px calc(20px + env(safe-area-inset-bottom))}.corps h3{margin:26px 0 8px;font-size:20px}.corps p{margin:6px 0}
+.trois{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.trois div{background:var(--pan);border-radius:12px;padding:10px 12px;border-bottom:4px solid var(--c,var(--line))}.trois b{display:block;font:800 22px/1.2 "Red Hat Display",sans-serif}
+.jauge{position:relative;height:34px;border-radius:9px;overflow:hidden;display:flex;gap:2px}.jauge div{background:var(--c)}.jauge i{position:absolute;inset-block:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px #0e1a22}
+.courbe{width:100%;height:170px;display:block}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 24px}.duo ul{list-style:none;margin:0;padding:0}.duo li{padding:7px 0 7px 26px;position:relative;border-bottom:1px solid var(--line)}.duo li::before{content:"";position:absolute;left:2px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--c)}
+summary{cursor:pointer;padding:12px 0;font-weight:700}dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:7px 0}dt{color:var(--mut)}dd{margin:0;text-align:end;white-space:nowrap}
+#fermer{position:sticky;bottom:12px;background:var(--ice);color:#0e1a22;border-radius:12px;width:100%;font-weight:700;margin-top:18px}
+</style>
+<dialog id="fiche"></dialog>
+<script type="module">
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const nb=(x,d=2)=>x==null?'n.d.':x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(x,d=1)=>x==null?'n.d.':(x>0?'+':'')+nb(x,d)+' %',jour=s=>s?new Date(s.length>10?s:s+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'n.d.';
+const MOT=['Non noté','Défavorable','Faible','Neutre','Favorable','Très favorable'],AXES=['Prix','Croissance','Solidité','Demande','Force','Tendance'];
+let D,filtre=0,idee='tout',montre=24;
+const niv=x=>x==null?0:1+D.cfg.paliers.filter(p=>x>=p).length,N=t=>t?.note?.note??0,lin=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a)));
+
+/* Radar : six lectures des mêmes calculs, de 0 à 1 (null si la donnée manque) */
+function axes(t){
+  const c=t.canslim?.detail,g=t.graham,moy=(...a)=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null},p=i=>c&&c[i][3]!=null?c[i][3]/c[i][4]:null;
+  return[g?g.score/100:null,moy(p(0),p(1)),moy(p(2),g?.dette_fp==null?null:lin(g.dette_fp,3,.3)),moy(p(3),p(4)),p(5),t.technique?t.technique.score/100:null]}
+function radar(v,n,mots){
+  const R=80,W=mots?300:180,H=mots?216:180,P=(i,r)=>[W/2+Math.sin(i*Math.PI/3)*R*r,H/2-Math.cos(i*Math.PI/3)*R*r].map(x=>x.toFixed(1)).join(','),hx=r=>AXES.map((_,i)=>P(i,r)).join(' ');
+  return`<svg class="n${n}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${AXES.map((a,i)=>a+' '+(v[i]==null?'n.d.':Math.round(v[i]*100))).join(', ')}"><polygon points="${hx(1)}" fill="#21353f"/><polygon points="${hx(.667)}" fill="#294150"/><polygon points="${hx(.333)}" fill="#33505f"/>
+  ${AXES.map((_,i)=>`<path d="M${P(i,0)}L${P(i,1)}" stroke="#0e1a22" stroke-width="1"/>`).join('')}<polygon points="${v.map((x,i)=>P(i,.06+.94*(x??0))).join(' ')}" fill="var(--c)" fill-opacity=".72" stroke="var(--c)" stroke-width="5" stroke-linejoin="round"/>
+  ${mots?AXES.map((a,i)=>{const[x,y]=P(i,1.12).split(',').map(Number);return`<text x="${x}" y="${y+4}" text-anchor="${i%3===0?'middle':i<3?'start':'end'}"${v[i]==null?' opacity=".55"':''}>${a}</text>`}).join(''):''}</svg>`}
+
+/* Coffre : la clé dérivée, non exportable, peut rester dans IndexedDB */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const base=(mode,f)=>new Promise((ok,ko)=>{const o=indexedDB.open('notes',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>ko(o.error);o.onsuccess=()=>{const r=f(o.result.transaction('k',mode).objectStore('k'));r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}});
+const deriver=async(m,c)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(c.sel),iterations:c.tours},await crypto.subtle.importKey('raw',new TextEncoder().encode(m),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+const ouvrir=async(k,c)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(c.iv)},k,b64(c.donnees))));
+
+const IDEES={tout:['Toutes',()=>1],feux:['Trois méthodes favorables',t=>['graham','canslim','technique'].every(k=>t[k]?.score>=60)],decote:['Sous leur valeur',t=>t.graham?.potentiel>0],croissance:['Bénéfices en forte hausse',t=>t.canslim?.detail[0][2]>=25],tendance:['Tendance solide',t=>t.technique?.score>=75],contre:['Méthodes en désaccord',t=>t.note?.desaccord]};
+const CLE={note:t=>t.note?.total??-1,decote:t=>t.graham?.potentiel??-1e9,croissance:t=>t.canslim?.score??-1,tendance:t=>t.technique?.score??-1};
+function screener(){
+  const nbs=[5,4,3,2,1].map(n=>[n,D.titres.filter(t=>N(t)===n).length]);
+  $('filtres').innerHTML=nbs.map(([n,x])=>`<button class="n${n}" data-n="${n}" style="flex:${Math.max(x,3)}" aria-pressed="${!filtre||filtre===n}" aria-label="Note ${n}, ${x} titres"><span>${n}<br><span style="font-weight:500;font-size:13px">${x}</span></span></button>`).join('');
+  $('idees').innerHTML=Object.entries(IDEES).map(([k,[a,f]])=>`<button data-i="${k}" aria-pressed="${k===idee}">${a} (${D.titres.filter(f).length})</button>`).join('');
+  const q=$('cherche').value.trim().toLowerCase(),k=$('tri').value;
+  const L=D.titres.filter(t=>(!filtre||N(t)===filtre)&&IDEES[idee][1](t)&&(t.t+' '+t.nom).toLowerCase().includes(q)).sort(k==='nom'?(a,b)=>a.nom.localeCompare(b.nom):(a,b)=>CLE[k](b)-CLE[k](a));
+  $('compte').textContent=L.length?`${L.length} titre${L.length>1?'s':''}. Touche une société pour voir sa fiche.`:'Aucun titre ne correspond. Élargis la sélection.';
+  $('liste').innerHTML=L.slice(0,montre).map(t=>`<button class="soc" data-t="${esc(t.t)}"><span class="haut" style="width:100%"><span><b>${esc(t.t)}</b><small class="nom">${esc(t.nom)}</small></span><span class="badge n${N(t)}">${N(t)||'–'}</span></span>${radar(axes(t),N(t))}<span class="pied" style="width:100%"><span>${nb(t.prix)} $</span><span style="color:var(--${t.var<0?'n1':'n5'})">${sg(t.var)}</span></span></button>`).join('');
+  $('plus').hidden=L.length<=montre}
+
+function courbe(k){
+  if(!k||k.c.length<10)return'';const tt=[...k.c,...k.m.filter(x=>x!=null)],a=Math.min(...tt),b=Math.max(...tt),X=i=>(i/(k.c.length-1)*600).toFixed(1),Y=v=>(165-(v-a)/(b-a||1)*155).toFixed(1);
+  const l=s=>s.map((v,i)=>v==null?'':`${i&&s[i-1]!=null?'L':'M'}${X(i)},${Y(v)}`).join('');
+  return`<h3>Un an de cours</h3><svg class="courbe" viewBox="0 0 600 170" preserveAspectRatio="none" role="img" aria-label="Cours sur un an"><path d="${l(k.c)}L600,170L0,170Z" fill="var(--ice)" opacity=".16"/><path d="${l(k.m)}" fill="none" stroke="var(--n3)" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><path d="${l(k.c)}" fill="none" stroke="var(--ice)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><p class="mut"><span style="color:var(--ice)">Cours</span>, de ${nb(Math.min(...k.c))} à ${nb(Math.max(...k.c))} $. <span style="color:var(--n3)">Tirets : moyenne 200 jours.</span></p>`}
+function constats(t){
+  const f=[],x=[],g=t.graham,d=t.canslim?.detail,k=t.technique,v=i=>d?.[i][2],si=(c,a,b)=>c==null?0:(c?f.push(a):b&&x.push(b)),ok=y=>y!=null;
+  if(g)si(g.potentiel>0,`Cours inférieur à la valeur de Graham (${sg(g.potentiel,0)})`,g.valeur?`Cours supérieur à la valeur de Graham (${sg(g.potentiel,0)})`:'Bénéfice négatif sur un an');
+  if(ok(v(0)))si(v(0)>=25,`BPA trimestriel en hausse de ${nb(v(0),0)} %`,`BPA trimestriel à ${sg(v(0),0)} sur un an, sous le seuil de 25 %`);
+  if(ok(v(2)))si(v(2)>=17,`Fonds propres rentables à ${nb(v(2),0)} %`,`Rentabilité des fonds propres de ${nb(v(2),0)} %, sous 17 %`);
+  if(ok(g?.dette_fp))si(!g.endettee,'Dette contenue par rapport aux fonds propres','Dette élevée par rapport aux fonds propres');
+  if(ok(v(5)))si(v(5)>=80,`Parmi les plus fortes hausses du groupe (rang ${v(5)} sur 99)`,v(5)<50?`Fait moins bien que la moitié du groupe (rang ${v(5)} sur 99)`:'');
+  if(k)si(k.au_dessus_m200,'Cours au-dessus de sa moyenne 200 jours','Cours sous sa moyenne 200 jours');
+  if(k?.atr_pct>=4)x.push(`Titre agité : ${nb(k.atr_pct,1)} % d'amplitude par jour`);return[f,x]}
+function fiche(id){
+  const t=D.titres.find(y=>y.t===id);if(!t)return;const g=t.graham,c=t.canslim,k=t.technique,n=N(t),P=D.cfg.poids,oui=b=>b?'Oui':'Non';
+  const[f,x]=constats(t),bloc=(a,m,p)=>`<div class="n${niv(m?.score)}"><small>${a}, ${Math.round(p*100)} %</small><b>${m?m.score:'n.d.'}</b></div>`,mx=g?Math.max(t.prix,g.valeur)*1.12:1;
+  $('fiche').innerHTML=`<div class="tete"><div class="haut"><div><h2 id="ft">${esc(t.t)}</h2>${esc(t.nom)}<br>${nb(t.prix)} $ <span style="color:var(--${t.var<0?'n1':'n5'})">${sg(t.var)}</span></div><div style="display:grid;justify-items:end;gap:4px"><span class="badge n${n}">${n||'–'}</span><small>${MOT[n]}${t.note?`, ${t.note.total} / 100`:''}</small></div></div>${radar(axes(t),n,1)}</div>
+  <div class="corps"><h3>Les trois méthodes, sur 100</h3><div class="trois">${bloc('Graham',g,P.graham)}${bloc('CANSLIM',c,P.canslim)}${bloc('Technique',k,P.technique)}</div>
+  ${n?'':'<p class="mut">Il manque au moins une méthode, donc pas de note finale.</p>'}${t.note?.desaccord?'<p><b>Les méthodes se contredisent.</b> Regarde le détail plutôt que la note.</p>':''}
+  ${g?`<h3>Prix ou valeur ?</h3>${g.valeur?`<div class="jauge"><div class="n5" style="width:${g.achat_max/mx*100}%"></div><div class="n3" style="width:${(g.valeur-g.achat_max)/mx*100}%"></div><div class="n1" style="flex:1"></div><i style="left:${t.prix/mx*100}%"></i></div><div class="trois" style="margin-top:10px"><div style="--c:#fff"><small>Cours</small><b>${nb(t.prix,0)} $</b></div><div class="n5"><small>Achat sous</small><b>${nb(g.achat_max,0)} $</b></div><div class="n3"><small>Valeur Graham</small><b>${nb(g.valeur,0)} $</b></div></div>`:'<p>Bénéfice négatif : la formule de Graham ne donne aucune valeur.</p>'}`:''}
+  ${courbe(t.courbe)}
+  <div class="duo"><div><h3>Points forts</h3><ul class="n5">${f.map(y=>`<li>${y}</li>`).join('')||'<li>Aucun critère rempli</li>'}</ul></div><div><h3>Points faibles</h3><ul class="n1">${x.map(y=>`<li>${y}</li>`).join('')||'<li>Aucun relevé par ces critères</li>'}</ul></div></div>
+  <details><summary>Tout le détail du calcul</summary><dl>${[...(g?[['BPA sur 4 trimestres',nb(g.bpa)+' $'],['Croissance retenue',nb(g.croissance,1)+' %'],['Dette / fonds propres',g.dette_fp==null?'n.d.':g.dette_fp>=99?'fonds propres négatifs':nb(g.dette_fp)+(g.endettee?' (−15 points)':'')]]:[]),...(c?c.detail.map(([l,a,v,p,m])=>[`<b>${esc(l)}</b> ${esc(a)}`,v==null?'n.d.':`${nb(v,Number.isInteger(v)?0:1)} (${nb(p,0)}/${m})`]):[]),...(k?[['Moyenne 50 j au-dessus de la 200 j',oui(k.m50_sup_m200)],['Moyenne 200 j en hausse',oui(k.m200_monte)],['Momentum 12 mois hors dernier mois',sg(k.momentum)],['Amplitude par jour (ATR), non notée',nb(k.atr_pct,1)+' %']]:[]),['Comptes arrêtés au',jour(t.arrete)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></details>
+  <button id="fermer">Fermer</button></div>`;
+  $('fiche').setAttribute('aria-labelledby','ft');$('fiche').showModal();$('fiche').scrollTop=0}
+
+function porte(){
+  const P=D.positions,S=$('porte');
+  if(!P.length){S.innerHTML='<h2 style="margin:24px 0 8px">Aucune position reçue</h2><p>Ajoute le jeton et le numéro de requête IBKR dans les secrets GitHub, puis relance la mise à jour.</p>';return}
+  const som=(L,f)=>L.reduce((s,p)=>s+f(p),0),A=p=>Math.abs(p.valeur),g=som(P,p=>p.gain),brut=som(P,A)||1,de=p=>p.type==='STK'?D.titres.find(t=>t.t===p.ticker):null;
+  const part=[5,4,3,2,1,0].map(n=>[n,som(P.filter(p=>N(de(p))===n),A)/brut*100]).filter(x=>x[1]>0),R=P.filter(p=>N(de(p))&&p.quantite>0);
+  const poids=som(R,A)||1,tot=som(R,p=>de(p).note.total*A(p))/poids,ax=AXES.map((_,i)=>{const Q=R.filter(p=>axes(de(p))[i]!=null),w=som(Q,A);return w?som(Q,p=>axes(de(p))[i]*A(p))/w:null}),n=R.length?niv(tot):0;
+  S.innerHTML=`<div class="synth"><div>${radar(ax,n,1)}</div><div><p style="display:flex;gap:14px;align-items:center"><span class="badge n${n}" style="width:60px;height:60px;font-size:34px">${n||'–'}</span><span><b>Note du portefeuille</b><br><small>Moyenne des achats notés, selon leur poids</small></span></p><p><span class="big">${nb(som(P,p=>p.valeur),0)}</span><small>Valeur des positions, devise de base</small></p><p style="margin:0"><span class="big" style="color:var(--${g<0?'n1':'n5'})">${g>0?'+':''}${nb(g,0)}</span><small>Gain ou perte latent</small></p></div></div>
+  <div class="pile">${part.map(([n,x])=>`<div class="n${n}" style="flex:${x}">${x>9?nb(x,0)+' %':''}</div>`).join('')}</div><p class="mut" style="margin:6px 0 0">Répartition par note, de 5 à 1. En gris : titres non notés.</p>
+  ${[...new Set(P.map(p=>p.compte))].map(c=>`<h2 style="font-size:22px;margin:24px 0 4px">${esc(c)}</h2>`+P.filter(p=>p.compte===c).sort((a,b)=>A(b)-A(a)).map(p=>{const t=de(p),n=N(t),r=p.prix_revient?(p.cours/p.prix_revient-1)*100*Math.sign(p.quantite):null;return`<button class="ligne" data-t="${t?esc(p.ticker):''}">${radar(t?axes(t):AXES.map(()=>null),n)}<span><b>${esc(p.ticker)}</b><small class="nom">${esc(p.nom)}</small><small>${nb(p.quantite,Number.isInteger(p.quantite)?0:2)} à ${nb(p.prix_revient)} ${esc(p.devise)}</small></span><span class="dr">${nb(p.valeur,0)}<br><small style="color:var(--${r<0?'n1':'n5'})">${sg(r)}</small></span><span class="badge n${n}">${n||'–'}</span></button>`}).join('')).join('')}`}
+
+function methode(){const p=D.cfg.poids,q=D.cfg.paliers,z=x=>Math.round(x*100);
+  $('methode').innerHTML=`<div class="echelle">${[1,2,3,4,5].map(n=>`<div class="n${n}"><b>${n}</b>${n===1?'moins de '+q[0]:n===5?q[3]+' et plus':q[n-2]+' à '+(q[n-1]-1)}</div>`).join('')}</div>
+  <p>Chaque méthode donne une note sur 100. La note finale pondère Graham à ${z(p.graham)} %, CANSLIM à ${z(p.canslim)} % et la technique à ${z(p.technique)} %. Si l'une manque, le titre n'est pas noté.</p>
+  <h2>Le radar</h2><p>Plus la forme est large, mieux c'est. Elle illustre les calculs, la note vient des trois méthodes.</p><ul><li><b>Prix</b> : note de Graham.</li><li><b>Croissance</b> : BPA du trimestre et sur 3 ans.</li><li><b>Solidité</b> : rentabilité et dette.</li><li><b>Demande</b> : distance au plus haut et volumes.</li><li><b>Force</b> : performance face au groupe.</li><li><b>Tendance</b> : note technique.</li></ul>
+  <h2>Graham : le prix</h2><p>Valeur = BPA × (8,5 + 2 × croissance) × 4,4 ÷ taux AAA (${nb(D.aaa)} %, ${esc(D.aaa_mois)}). 100 points à ${z(D.cfg.marge_securite)} % sous la valeur, 60 à la valeur, 0 au double. La croissance est celle du BPA sur 5 ans, limitée à ${D.cfg.croissance_max} %. Une dette supérieure à ${nb(D.cfg.dette_fp_max,0)} fois les fonds propres retire 15 points.</p>
+  <h2>CANSLIM : la croissance</h2><ul><li><b>C</b> et <b>A</b> : BPA en hausse de 25 %, fonds propres rentables à 17 %.</li><li><b>N</b> : cours à moins de 15 % de son plus haut d'un an.</li><li><b>S</b> : volumes plus forts les jours de hausse.</li><li><b>L</b> : performance parmi les 20 % meilleures du groupe.</li><li><b>I</b> : investisseurs institutionnels, non noté faute de source gratuite fiable.</li><li><b>M</b> : tendance du Nasdaq-100.</li></ul>
+  <h2>Technique : la tendance</h2><p>Position par rapport à la moyenne 200 jours, croisement 50/200 jours, pente et momentum sur 12 mois.</p>
+  <h2>Limites</h2><p>Les barèmes sont des choix et n'ont pas été testés sur le passé. Graham pénalise les sociétés à forte croissance, nombreuses au Nasdaq. Cet outil trie des titres, il ne donne pas de conseil d'investissement.</p>`}
+
+const vue=v=>{for(const s of['marche','porte','methode'])$(s).hidden=s!==v;for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.v===v)};
+function afficher(d){D=d;$('coffre').hidden=true;$('nav').hidden=false;const n=d.titres.filter(t=>N(t)>=4).length;
+  $('titre').textContent=`${n} titres notés 4 ou 5`;$('sous').textContent=(d.demo?'Sociétés, cours et positions fictifs. ':'Nasdaq-100, clôture du '+jour(d.seance)+'. ')+['Tendance du marché défavorable.','Tendance du marché hésitante.','Tendance du marché favorable.'][d.marche??1];
+  const age=(Date.now()-new Date(d.maj))/864e5,A=[...(d.alertes||[])];if(!d.demo&&age>4)A.unshift(`Notes vieilles de ${Math.floor(age)} jours : la mise à jour a échoué.`);
+  $('alerte').hidden=!A.length;$('alerte').textContent=A.join(' ');screener();porte();methode();vue('marche')}
+
+$('nav').onclick=e=>{const v=e.target.dataset.v;if(v)vue(v)};
+$('cherche').oninput=$('tri').onchange=()=>{montre=24;screener()};$('plus').onclick=()=>{montre+=24;screener()};
+$('filtres').onclick=e=>{const n=+e.target.closest('[data-n]')?.dataset.n;if(n){filtre=filtre===n?0:n;montre=24;screener();$('filtres').querySelector(`[data-n="${n}"]`).focus()}};
+$('idees').onclick=e=>{const i=e.target.dataset.i;if(i){const x=$('idees').scrollLeft;idee=i;montre=24;screener();$('idees').scrollLeft=x;$('idees').querySelector(`[data-i=${i}]`).focus({preventScroll:true})}};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b?.dataset.t)fiche(b.dataset.t)});
+$('fiche').addEventListener('click',e=>{if(e.target===$('fiche')||e.target.id==='fermer')$('fiche').close()});
+
+try{
+  const r=await fetch('donnees.enc.json',{cache:'no-store'}).catch(()=>null);let c=null;if(r?.ok)c=await r.json().catch(()=>null);
+  if(!c?.donnees)afficher(await(await fetch('demo.json')).json());
+  else{let k=null;try{k=await base('readonly',s=>s.get('cle'))}catch{}
+    let d=null;if(k)try{d=await ouvrir(k,c)}catch{}
+    if(d)afficher(d);else{$('sous').textContent='Données chiffrées. Entre ta phrase secrète.';$('coffre').hidden=false;
+      $('coffre').onsubmit=async e=>{e.preventDefault();$('err').textContent='Ouverture…';try{const k=await deriver($('mdp').value,c),d=await ouvrir(k,c);if($('garder').checked)try{await base('readwrite',s=>s.put(k,'cle'))}catch{}$('mdp').value='';afficher(d)}catch{$('err').textContent='Phrase incorrecte.'}}}}
+}catch{$('sous').textContent='Notes introuvables. Vérifie ta connexion, puis recharge la page.'}
+</script></body></html>
